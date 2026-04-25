@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="logo.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Willex Games</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: #05050a;
+      --purple: #8b5cf6;
+      --pink: #ff2bd6;
+      --cyan: #00f5ff;
+      --green: #46ff90;
+      --orange: #ff9f1c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --glass: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.13);
+      --youtube: https://www.youtube.com/embed/FU8EGYc1Fys;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.28), transparent 28%),
+        radial-gradient(circle at 80% 10%, rgba(0, 245, 255, 0.22), transparent 25%),
+        radial-gradient(circle at 50% 85%, rgba(255, 43, 214, 0.2), transparent 30%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: auto, auto, auto, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: -5;
+      animation: bgPulse 8s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.035), rgba(255,255,255,0.035) 1px, transparent 1px, transparent 5px);
+      mix-blend-mode: overlay;
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 49;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .cursor-dot { width: 9px; height: 9px; background: var(--cyan); box-shadow: 0 0 18px var(--cyan); }
+    .cursor-ring { width: 42px; height: 42px; border: 1px solid rgba(0,245,255,.55); transition: width .2s, height .2s, border .2s; }
+    .cursor-ring.big { width: 72px; height: 72px; border-color: rgba(255,43,214,.7); }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: -4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 16px currentColor;
+      animation: rise linear infinite;
+      opacity: .75;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 35%, rgba(0,245,255,.11), transparent 34%), radial-gradient(circle at 20% 80%, rgba(255,43,214,.12), transparent 28%), #020207;
+      z-index: 200;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    .intro.hidden { opacity: 0; visibility: hidden; }
+
+    .terminal {
+      width: min(920px, 90vw);
+      border: 1px solid rgba(0,245,255,0.38);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(7, 17, 31, 0.96), rgba(3, 6, 15, 0.96));
+      box-shadow: 0 0 90px rgba(0,245,255,0.2), 0 24px 90px rgba(0,0,0,.55), inset 0 0 35px rgba(139,92,246,0.12);
+      overflow: hidden;
+      transform: perspective(900px) rotateX(4deg);
+    }
+
+    .terminal-top {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 18px;
+      background: rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .terminal-controls { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 13px; height: 13px; border-radius: 999px; background: var(--pink); box-shadow: 0 0 15px currentColor; }
+    .dot:nth-child(2) { background: #ffd166; }
+    .dot:nth-child(3) { background: var(--green); }
+
+    .terminal-title {
+      flex: 1;
+      text-align: center;
+      color: #cbd5e1;
+      font-family: "Courier New", monospace;
+      font-size: .86rem;
+      letter-spacing: .06em;
+      opacity: .9;
+    }
+
+    .terminal-chip {
+      color: var(--green);
+      border: 1px solid rgba(70,255,144,.28);
+      background: rgba(70,255,144,.08);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: "Courier New", monospace;
+      font-size: .75rem;
+      font-weight: 900;
+    }
+
+    .terminal-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px 0;
+      background: rgba(0,0,0,.18);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .tab {
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      background: rgba(255,255,255,.05);
+      color: #cbd5e1;
+      font-family: "Courier New", monospace;
+      font-size: .82rem;
+    }
+
+    .tab.active { color: var(--cyan); background: rgba(0,245,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+
+    .terminal-body {
+      min-height: 320px;
+      padding: 22px 0 0;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: clamp(.95rem, 2.2vw, 1.35rem);
+      color: #dbeafe;
+      text-shadow: 0 0 12px rgba(0,245,255,0.18);
+    }
+
+    .terminal-line { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding: 5px 28px; min-height: 30px; }
+    .line-number { color: rgba(148,163,184,.55); text-align: right; user-select: none; }
+    .code-content { white-space: pre-wrap; }
+    .kw { color: #c084fc; }
+    .fn { color: #67e8f9; }
+    .str { color: #46ff90; }
+    .cm { color: #64748b; }
+    .op { color: #f8fafc; }
+
+    .terminal-console {
+      margin: 20px 28px 0;
+      padding: 18px 20px;
+      border-radius: 18px 18px 0 0;
+      border: 1px solid rgba(0,245,255,.2);
+      border-bottom: 0;
+      background: rgba(0,0,0,.32);
+      color: #94a3b8;
+      font-family: "Courier New", monospace;
+      font-size: clamp(.8rem, 1.8vw, 1rem);
+      min-height: 92px;
+    }
+
+    .console-line { display: block; margin: 6px 0; }
+    .console-ok { color: var(--green); }
+    .console-info { color: var(--cyan); }
+
+    .progress-wrap { height: 8px; margin-top: 16px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .progress-bar { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--pink), var(--green)); box-shadow: 0 0 22px rgba(0,245,255,.45); transition: width .3s ease; }
+
+    .cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.08em;
+      background: var(--green);
+      margin-left: 6px;
+      transform: translateY(4px);
+      box-shadow: 0 0 18px rgba(70,255,144,.7);
+      animation: blink 0.75s steps(2) infinite;
+    }
+
+    .site { opacity: 0; transform: translateY(35px); transition: opacity 1s ease, transform 1s ease; }
+    .site.visible { opacity: 1; transform: translateY(0); }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 80;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 7vw;
+      backdrop-filter: blur(18px);
+      background: rgba(5,5,10,0.48);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo { font-weight: 950; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); text-shadow: 0 0 18px rgba(0,245,255,0.7); }
+    nav { display: flex; gap: 22px; align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 800; transition: 0.25s; font-size: .95rem; }
+    nav a:hover { color: var(--cyan); text-shadow: 0 0 16px var(--cyan); }
+
+    .sound-btn {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--glass);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 900;
+      cursor: none;
+    }
+
+    section { position: relative; padding: 100px 7vw; }
+    .hero { min-height: 100vh; display: grid; place-items: center; padding-top: 130px; }
+    .hero-content { width: min(1180px, 100%); display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 58px; align-items: center; }
+
+    .tag {
+      width: fit-content;
+      padding: 10px 16px;
+      border: 1px solid rgba(0,245,255,0.45);
+      border-radius: 999px;
+      color: var(--cyan);
+      background: rgba(0,245,255,0.08);
+      box-shadow: 0 0 28px rgba(0,245,255,0.12);
+      font-weight: 900;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(3.3rem, 10vw, 8.4rem);
+      line-height: 0.86;
+      text-transform: uppercase;
+      letter-spacing: -0.08em;
+      position: relative;
+      animation: heroIn 1.2s ease both;
+    }
+
+    h1 span, .gradient {
+      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255,43,214,0.35));
+    }
+
+    .glitch { position: relative; }
+    .glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0.75; }
+    .glitch::before { color: var(--cyan); transform: translate(3px, -2px); clip-path: inset(0 0 55% 0); animation: glitchA 2.1s infinite linear alternate-reverse; }
+    .glitch::after { color: var(--pink); transform: translate(-3px, 2px); clip-path: inset(48% 0 0 0); animation: glitchB 1.7s infinite linear alternate-reverse; }
+
+    .hero p, .section-lead { margin-top: 28px; max-width: 660px; color: #cbd5e1; font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.7; }
+
+    .buttons { display: flex; gap: 16px; margin-top: 34px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 22px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-weight: 950;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.07);
+      box-shadow: 0 0 28px rgba(139,92,246,0.18);
+      transition: 0.25s;
+      cursor: none;
+    }
+
+    .btn.primary { background: linear-gradient(135deg, var(--pink), var(--purple)); box-shadow: 0 0 42px rgba(255,43,214,0.32); }
+    .btn:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 44px rgba(0,245,255,0.28); }
+
+    .game-card {
+      position: relative;
+      min-height: 470px;
+      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02)), radial-gradient(circle at 30% 20%, rgba(0,245,255,0.45), transparent 25%), radial-gradient(circle at 80% 70%, rgba(255,43,214,0.38), transparent 28%);
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.5);
+      animation: float 4s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+
+    .game-card::before {
+      content: "WG";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: clamp(7rem, 18vw, 15rem);
+      font-weight: 1000;
+      letter-spacing: -0.12em;
+      color: rgba(255,255,255,0.08);
+      text-shadow: 0 0 40px rgba(0,245,255,0.35);
+    }
+
+    .game-card::after {
+      content: "NEW BUILD 0.1.0";
+      position: absolute;
+      left: 28px;
+      bottom: 28px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.35);
+      border: 1px solid var(--border);
+      color: var(--green);
+      font-family: "Courier New", monospace;
+    }
+
+    .orb { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--pink)); filter: blur(1px); box-shadow: 0 0 70px rgba(0,245,255,0.4); animation: orbit 7s linear infinite; }
+    .orb.two { width: 90px; height: 90px; right: 40px; bottom: 55px; animation-duration: 5s; animation-direction: reverse; }
+
+    .section-title { font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: .9; text-transform: uppercase; letter-spacing: -.06em; margin-bottom: 20px; }
+    .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 42px; align-items: start; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+    .card, .stat, .timeline-item, .contact-box, .video-tile {
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.28);
+    }
+
+    .card {
+      padding: 26px;
+      min-height: 320px;
+      position: relative;
+      overflow: hidden;
+      transition: .3s;
+    }
+
+    .card:hover { transform: translateY(-10px) rotateX(3deg); border-color: rgba(0,245,255,.45); box-shadow: 0 24px 80px rgba(0,245,255,.14); }
+    .card::before { content: ""; position: absolute; width: 150px; height: 150px; right: -40px; top: -40px; border-radius: 50%; background: radial-gradient(circle, rgba(255,43,214,.35), transparent 65%); }
+
+    .video-preview {
+      height: 118px;
+      margin: -4px -4px 22px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      background: radial-gradient(circle at 30% 30%, rgba(0,245,255,.35), transparent 28%), radial-gradient(circle at 80% 60%, rgba(255,43,214,.35), transparent 34%), rgba(0,0,0,.28);
+    }
+
+    .video-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.18) 45%, transparent 60%);
+      transform: translateX(-120%);
+      transition: transform .65s ease;
+    }
+
+    .card:hover .video-preview::before { transform: translateX(120%); }
+
+    .video-preview::after {
+      content: "▶ PREVIEW";
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      color: var(--text);
+      font-size: .8rem;
+      font-weight: 950;
+      letter-spacing: .12em;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.13);
+    }
+
+    .card .num { font-size: .9rem; color: var(--green); font-family: "Courier New", monospace; }
+    .card h3 { margin-top: 14px; font-size: 1.55rem; }
+    .card p { color: var(--muted); line-height: 1.6; margin-top: 12px; }
+
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .pill { padding: 7px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; color: #dbeafe; background: rgba(0,0,0,.2); font-size: .78rem; font-weight: 800; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding-top: 30px; }
+    .stat { padding: 26px; transform: translateY(30px); opacity: 0; }
+    .stat.reveal.show { animation: cardIn 0.8s ease forwards; }
+    .stat h2 { font-size: 2.35rem; color: var(--cyan); text-shadow: 0 0 18px rgba(0,245,255,0.5); }
+    .stat p { color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+    .marquee { padding: 24px 0; overflow: hidden; border-block: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.035); }
+    .marquee-track { display: flex; gap: 40px; width: max-content; animation: marquee 18s linear infinite; }
+    .marquee span { font-size: clamp(1.5rem, 4vw, 3.5rem); font-weight: 1000; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(0,245,255,.8); }
+
+    .video-grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 20px; margin-top: 34px; }
+
+    .video-tile {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      isolation: isolate;
+      transition: .3s;
+    }
+
+    .people-wrap {
+      margin-top: 36px;
+      display: grid;
+      gap: 42px;
+    }
+
+    .people-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .people-grid.developer {
+      grid-template-columns: minmax(240px, 420px);
+      justify-content: center;
+    }
+
+    .person-card {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      min-height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: .3s;
+    }
+
+    .person-card::before {
+      content: "";
+      position: absolute;
+      inset: -80px;
+      background: conic-gradient(from 90deg, transparent, rgba(0,245,255,.28), rgba(255,43,214,.26), transparent 38%);
+      animation: spinGlow 8s linear infinite;
+      opacity: .7;
+      z-index: -2;
+    }
+
+    .person-card::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 29px;
+      background: radial-gradient(circle at 50% 10%, rgba(0,245,255,.13), transparent 35%), rgba(5,5,10,.72);
+      z-index: -1;
+    }
+
+    .person-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: rgba(0,245,255,.48);
+      box-shadow: 0 28px 90px rgba(0,245,255,.16);
+    }
+
+    .profile-img {
+      width: 170px;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(0,245,255,.55);
+      box-shadow: 0 0 40px rgba(0,245,255,.25), 0 0 80px rgba(255,43,214,.14);
+      background: rgba(255,255,255,.06);
+    }
+
+    .person-role {
+      margin-top: 22px;
+      color: var(--green);
+      font-family: "Courier New", monospace;
+      font-size: .85rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .person-name {
+      margin-top: 8px;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 1000;
+      text-shadow: 0 0 18px rgba(255,43,214,.25);
+    }
+
+    .people-subtitle {
+      margin-top: 20px;
+      font-size: clamp(1.6rem, 4vw, 3rem);
+      line-height: .95;
+      text-transform: uppercase;
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+
+    .video-tile.small { min-height: 170px; }
+    .video-stack { display: grid; gap: 20px; }
+    .video-tile:hover { transform: translateY(-8px); border-color: rgba(0,245,255,.48); }
+
+    .video-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at 35% 25%, rgba(0,245,255,.35), transparent 26%), radial-gradient(circle at 70% 70%, rgba(255,43,214,.38), transparent 30%), linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      transform: scale(1);
+      transition: .45s;
+    }
+
+    .video-tile:hover::before { transform: scale(1.08); filter: saturate(1.4); }
+
+    .video-tile::after {
+      content: "▶";
+      position: absolute;
+      top: 26px;
+      right: 26px;
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(0,0,0,.38);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 0 30px rgba(0,245,255,.22);
+    }
+
+    .video-tile h3 { font-size: clamp(1.6rem, 3vw, 2.6rem); max-width: 620px; }
+    .video-tile p { color: #cbd5e1; margin-top: 10px; line-height: 1.6; max-width: 620px; }
+
+    .timeline { display: grid; gap: 16px; }
+    .timeline-item { padding: 24px; display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: start; }
+    .timeline-item strong { color: var(--pink); font-family: "Courier New", monospace; }
+    .timeline-item h3 { margin-bottom: 8px; }
+    .timeline-item p { color: var(--muted); line-height: 1.6; }
+
+    .boss-panel {
+      min-height: 440px;
+      border-radius: 34px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 30%, rgba(255,43,214,.26), transparent 28%), linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.03));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boss-panel::before { content: "BOSS FIGHT"; position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(3rem, 8vw, 8rem); font-weight: 1000; color: rgba(255,255,255,.07); transform: rotate(-8deg); }
+    .healthbar { position: absolute; left: 28px; right: 28px; top: 32px; height: 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); overflow: hidden; background: rgba(0,0,0,.35); }
+    .healthbar span { display: block; height: 100%; width: 84%; background: linear-gradient(90deg, var(--green), var(--orange), var(--pink)); animation: health 2.8s ease-in-out infinite alternate; }
+    .boss-text { position: absolute; left: 28px; bottom: 28px; right: 28px; padding: 22px; border-radius: 22px; background: rgba(0,0,0,.35); border: 1px solid var(--border); }
+    .boss-text p { color: #dbeafe; line-height: 1.6; }
+
+    .contact-box { padding: 36px; text-align: center; max-width: 900px; margin: auto; }
+    .contact-box h2 { font-size: clamp(2.2rem, 6vw, 5rem); line-height: .95; text-transform: uppercase; }
+    .contact-box p { color: var(--muted); line-height: 1.7; max-width: 640px; margin: 20px auto 0; }
+
+    footer { padding: 34px 7vw; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); border-top: 1px solid rgba(255,255,255,.08); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: none;
+      place-items: center;
+      background: rgba(0,0,0,.82);
+      backdrop-filter: blur(14px);
+      padding: 24px;
+    }
+
+    .modal.show { display: grid; }
+
+    .modal-card {
+      width: min(960px, 100%);
+      border-radius: 30px;
+      border: 1px solid rgba(0,245,255,.35);
+      background: #070711;
+      box-shadow: 0 0 90px rgba(0,245,255,.2);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-card::before {
+      content: "TRAILER MODE";
+      position: absolute;
+      right: 24px;
+      top: 16px;
+      color: rgba(255,255,255,.08);
+      font-weight: 1000;
+      letter-spacing: .16em;
+      font-size: clamp(1rem, 3vw, 2.2rem);
+    }
+
+    .trailer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .trailer-header h3 { font-size: 1.2rem; letter-spacing: .08em; text-transform: uppercase; }
+    .trailer-status { color: var(--green); font-family: "Courier New", monospace; font-size: .9rem; }
+
+    .trailer-shell {
+      aspect-ratio: 16/9;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle, rgba(255,43,214,.3), transparent 30%), linear-gradient(135deg, rgba(0,245,255,.18), rgba(139,92,246,.18));
+      border: 1px solid var(--border);
+    }
+
+    .trailer-loader {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #05050a;
+      z-index: 3;
+      transition: opacity .4s ease, visibility .4s ease;
+    }
+
+    .trailer-loader.hidden { opacity: 0; visibility: hidden; }
+
+    .trailer-loader h2 { font-size: clamp(2rem, 6vw, 5rem); line-height: .9; text-transform: uppercase; }
+    .trailer-loader p { color: var(--muted); margin-top: 14px; font-family: "Courier New", monospace; }
+
+    .loader-bar {
+      width: min(440px, 70vw);
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,.1);
+      margin: 24px auto 0;
+    }
+
+    .loader-bar span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--green));
+      animation: trailerLoad .9s ease forwards;
+    }
+
+    .trailer-shell iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      border-radius: 22px;
+      animation: videoIn .5s ease;
+    }
+
+    .close { margin-top: 18px; width: 100%; }
+
+    .reveal { opacity: 0; transform: translateY(35px); transition: opacity .75s ease, transform .75s ease; }
+    .reveal.show { opacity: 1; transform: translateY(0); }
+
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes bgPulse { from { filter: hue-rotate(0deg) brightness(1); } to { filter: hue-rotate(25deg) brightness(1.15); } }
+    @keyframes heroIn { from { opacity: 0; transform: translateY(45px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes glitchA { 0%,100% { clip-path: inset(0 0 70% 0); } 20% { clip-path: inset(20% 0 48% 0); } 40% { clip-path: inset(55% 0 20% 0); } 60% { clip-path: inset(10% 0 70% 0); } 80% { clip-path: inset(72% 0 5% 0); } }
+    @keyframes glitchB { 0%,100% { clip-path: inset(65% 0 0 0); } 25% { clip-path: inset(5% 0 75% 0); } 50% { clip-path: inset(35% 0 35% 0); } 75% { clip-path: inset(80% 0 3% 0); } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-18px) rotate(1deg); } }
+    @keyframes orbit { 0% { transform: translate(30px,30px) rotate(0deg); } 25% { transform: translate(290px,60px) rotate(90deg); } 50% { transform: translate(240px,280px) rotate(180deg); } 75% { transform: translate(45px,245px) rotate(270deg); } 100% { transform: translate(30px,30px) rotate(360deg); } }
+    @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+    @keyframes rise { from { transform: translateY(110vh) scale(.6); } to { transform: translateY(-20vh) scale(1.3); } }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    @keyframes health { from { width: 64%; } to { width: 94%; } }
+    @keyframes videoIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes trailerLoad { to { width: 100%; } }
+    @keyframes spinGlow { to { transform: rotate(360deg); } }
+
+    @media (max-width: 980px) {
+      nav a { display: none; }
+      .hero-content, .split, .video-grid { grid-template-columns: 1fr; }
+      .grid, .stats { grid-template-columns: 1fr 1fr; }
+      .game-card { min-height: 350px; }
+      .terminal { transform: none; }
+    }
+
+    @media (max-width: 620px) {
+      body { cursor: auto; }
+      .cursor-dot, .cursor-ring { display: none; }
+      section { padding: 80px 6vw; }
+      .grid, .stats, .people-grid, .people-grid.developer { grid-template-columns: 1fr; }
+      .timeline-item { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+      .terminal-line { grid-template-columns: 38px 1fr; gap: 10px; padding-inline: 14px; }
+      .terminal-console { margin-inline: 14px; }
+      .terminal-chip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="intro" id="intro">
+    <div class="terminal">
+      <div class="terminal-top">
+        <div class="terminal-controls"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="terminal-title">willex-games / src / launch.py</div>
+        <div class="terminal-chip">BUILD ONLINE</div>
+      </div>
+      <div class="terminal-tabs">
+        <div class="tab active">launch.py</div>
+        <div class="tab">engine.config</div>
+        <div class="tab">terminal</div>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="line-number">1</span><span class="code-content"><span class="cm"># Boot sequence for Willex Games</span></span></div>
+        <div class="terminal-line"><span class="line-number">2</span><span class="code-content"><span class="kw">import</span> neon_engine <span class="kw">as</span> engine</span></div>
+        <div class="terminal-line"><span class="line-number">3</span><span class="code-content"><span class="kw">from</span> studio.core <span class="kw">import</span> hype, chaos, game_feel</span></div>
+        <div class="terminal-line"><span class="line-number">4</span><span class="code-content"></span></div>
+        <div class="terminal-line"><span class="line-number">5</span><span class="code-content"><span class="fn">engine.init</span><span class="op">(</span>particles<span class="op">=</span><span class="str">"maximum"</span>, screenshake<span class="op">=</span><span class="kw">True</span><span class="op">)</span></span></div>
+        <div class="terminal-line"><span class="line-number">6</span><span class="code-content"><span class="fn">print</span><span class="op">(</span><span class="str">"</span><span id="typed"></span><span class="cursor"></span><span class="str">"</span><span class="op">)</span></span></div>
+        <div class="terminal-console" id="console">
+          <span class="console-line console-info">$ python launch.py</span>
+          <span class="console-line">waiting for render pipeline...</span>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="site" id="site">
+    <header>
+      <div class="logo">Willex Games</div>
+      <nav>
+        <a href="#games">Games</a>
+        <a href="#trailers">Trailers</a>
+        <a href="#team">Team</a>
+        <a href="#studio">Studio</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <div>
+          <h1 class="glitch" data-text="WILLEX GAMES">WILLEX <span>GAMES</span></h1>
+          <div class="buttons">
+            <a class="btn primary" href="#games">⚡ Explore our games</a>
+            <button class="btn trailer-open">▶ Play trailer</button>
+          </div>
+        </div>
+        <div class="game-card tilt" aria-label="Futuristic Willex Games card"><div class="orb"></div><div class="orb two"></div></div>
+      </div>
+    </section>
+
+    <div class="marquee">
+      <div class="marquee-track">
+        <span>OutLaw Life</span><span>game</span><span>game</span><span>game</span><span>game</span>
+        <span>OutLaw Life</span><span>game</span><span>game</span><span>game</span><span>game</span>
+      </div>
+    </div>
+
+    <section class="stats">
+      <article class="stat reveal"><h2>1M+</h2><p>Daily active players</p></article>
+      <article class="stat reveal"><h2>28M+</h2><p>Favorites</p></article>
+      <article class="stat reveal"><h2>99B+</h2><p>Lifetime visits</p></article>
+      <article class="stat reveal"><h2>45B+</h2><p>Hours played</p></article>
+    </section>
+
+    <section id="games">
+      <h2 class="section-title reveal">Featured <span class="gradient">Games</span></h2>
+      <p class="section-lead reveal">ShowCase of all our games + trailers</p>
+      <div class="grid" style="margin-top:34px;">
+        <article class="card reveal trailer-open"><div class="video-preview"></div><span class="num">// 001</span><h3>OutLaw Life</h3><p>GAME DESCRIPTION</p><div class="pill-row"><span class="pill">Action</span><span class="pill">PC</span><span class="pill">Prototype</span></div></article>
+        <article class="card reveal trailer-open"><div class="video-preview"></div><span class="num">// UPCOMMING</span><h3>UPCOMMING</h3><p>UPCOMMING GAME</p><div class="pill-row"><span class="pill">Platformer</span><span class="pill">2D</span><span class="pill">Coming soon</span></div></article>
+        <article class="card reveal trailer-open"><div class="video-preview"></div><span class="num">// UPCOMMING</span><h3>UPCOMMING</h3><p>UPCOMMING GAME</p><div class="pill-row"><span class="pill">Platformer</span><span class="pill">2D</span><span class="pill">Coming soon</span></div></article>
+      </div>
+    </section>
+
+    <section id="trailers">
+      <h2 class="section-title reveal">Trailer <span class="gradient">Gallery</span></h2>
+      <p class="section-lead reveal">Trailer for Willex Games + Trailer for all our games.</p>
+      <div class="video-grid">
+        <article class="video-tile reveal trailer-open"><h3>Official Willex Games Trailer</h3><p>Game making organization</p></article>
+        <div class="video-stack">
+          <article class="video-tile small reveal trailer-open"><h3>Gameplay Preview</h3><p>Fast cuts, action, and game feel.</p></article>
+          <article class="video-tile small reveal trailer-open"><h3>Behind the Build</h3><p>Dev energy, experiments, and chaos.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="team">
+      <h2 class="section-title reveal">Owners <span class="gradient">& Developer</span></h2>
+      <p class="section-lead reveal">The people behind Willex Games. </p>
+
+      <div class="people-wrap">
+        <div class="people-grid">
+          <article class="person-card reveal">
+            <img class="profile-img" src="rossen.png" alt="RoKingsBuild profile picture">
+            <div class="person-role">Owner</div>
+            <div class="person-name">RoKingsBuild</div>
+          </article>
+
+          <article class="person-card reveal">
+            <img class="profile-img" src="skov.png" alt="HighWilliam9907 profile picture">
+            <div class="person-role">Owner</div>
+            <div class="person-name">HighWilliam9907</div>
+          </article>
+        </div>
+
+        <h3 class="people-subtitle reveal">Developer</h3>
+
+        <div class="people-grid developer">
+          <article class="person-card reveal">
+            <img class="profile-img" src="dev.png" alt="Developer profile picture">
+            <div class="person-role">Developer</div>
+            <div class="person-name">developpername</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="studio">
+      <div class="split">
+        <div>
+          <h2 class="section-title reveal">Built for <span class="gradient">impact</span></h2>
+          <p class="section-lead reveal">What is Willex Games build for</p>
+          <div class="buttons reveal"><a class="btn primary" href="#contact">Contact the studio</a><a class="btn" href="#roadmap">View roadmap</a></div>
+        </div>
+        <div class="boss-panel reveal">
+          <div class="healthbar"><span></span></div>
+          <div class="boss-text"><p><strong>MISSION:</strong>What is our mission?</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <h2 class="section-title reveal">Dev <span class="gradient">Roadmap</span></h2>
+      <div class="timeline" style="margin-top:32px;">
+        <article class="timeline-item reveal"><strong>PHASE 01</strong><div><h3>Headline</h3><p>What's this phase?</p></div></article>
+        <article class="timeline-item reveal"><strong>PHASE 02</strong><div><h3>Headline</h3><p>What's this phase?</p></div></article>
+        <article class="timeline-item reveal"><strong>PHASE 03</strong><div><h3>Headline</h3><p>What's this phase?</p></div></article>
+        <article class="timeline-item reveal"><strong>PHASE 04</strong><div><h3>Headline</h3><p>What's this phase?</p></div></article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="contact-box reveal">
+        <h2>Ready for the <span class="gradient">next level?</span></h2>
+        <p>Send a message, join the project, or follow the development. Later we can add a real contact form, Discord, YouTube, Steam, and TikTok links.</p>
+        <div class="buttons" style="justify-content:center;"><a class="btn primary" href="mailto:hello@willexgames.com">hello@willexgames.com</a><a class="btn" href="#">Discord coming soon</a></div>
+      </div>
+    </section>
+
+    <footer><span>© 2025 Willex Games</span><span>Made with code, chaos & fun.</span></footer>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="trailer-header">
+        <h3>Willex Games Trailer</h3>
+        <span class="trailer-status">STREAM READY</span>
+      </div>
+      <div class="trailer-shell">
+        <div class="trailer-loader" id="trailerLoader">
+          <div>
+            <h2>Initializing<br><span class="gradient">Trailer</span></h2>
+            <p>loading cinematic pipeline...</p>
+            <div class="loader-bar"><span></span></div>
+          </div>
+        </div>
+        <iframe id="trailerFrame" title="Willex Games Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <button class="btn close" id="closeModal">Close trailer</button>
+    </div>
+  </div>
+
+  <script>
+    const YOUTUBE_TRAILER = 'https://www.youtube.com/embed/FU8EGYc1Fys?autoplay=1&mute=0&controls=1&rel=0&modestbranding=1';
+    const bootText = 'willex games';
+    const typed = document.querySelector('#typed');
+    const intro = document.querySelector('#intro');
+    const site = document.querySelector('#site');
+    const particles = document.querySelector('#particles');
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    const modal = document.querySelector('#modal');
+    const trailerFrame = document.querySelector('#trailerFrame');
+    const trailerLoader = document.querySelector('#trailerLoader');
+    const consoleBox = document.querySelector('#console');
+    const progressBar = document.querySelector('#progressBar');
+    let index = 0;
+
+    function addConsoleLine(text, className = '') {
+      const line = document.createElement('span');
+      line.className = `console-line ${className}`;
+      line.textContent = text;
+      consoleBox.insertBefore(line, consoleBox.querySelector('.progress-wrap'));
+    }
+
+    function typeCode() {
+      if (index < bootText.length) {
+        typed.textContent += bootText[index++];
+        progressBar.style.width = Math.min(18 + index * 5, 76) + '%';
+        setTimeout(typeCode, 82);
+      } else {
+        setTimeout(() => { addConsoleLine('✓ brand signature compiled', 'console-ok'); progressBar.style.width = '86%'; }, 250);
+        setTimeout(() => { addConsoleLine('✓ neon renderer linked', 'console-ok'); progressBar.style.width = '94%'; }, 620);
+        setTimeout(() => { addConsoleLine('launching Willex Games experience...', 'console-info'); progressBar.style.width = '100%'; }, 980);
+        setTimeout(() => { intro.classList.add('hidden'); site.classList.add('visible'); }, 1750);
+      }
+    }
+
+    function spawnParticles() {
+      for (let i = 0; i < 70; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = 5 + Math.random() * 12 + 's';
+        p.style.animationDelay = Math.random() * -12 + 's';
+        p.style.background = Math.random() > .5 ? 'var(--cyan)' : Math.random() > .5 ? 'var(--pink)' : 'var(--green)';
+        p.style.width = p.style.height = 2 + Math.random() * 5 + 'px';
+        particles.appendChild(p);
+      }
+    }
+
+    function revealOnScroll() {
+      document.querySelectorAll('.reveal').forEach(el => {
+        const top = el.getBoundingClientRect().top;
+        if (top < window.innerHeight * .84) el.classList.add('show');
+      });
+    }
+
+    function beep(freq = 440, duration = 0.035) {
+      if (!sfxOn) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.type = 'square';
+      gain.gain.value = 0.025;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, duration * 1000);
+    }
+
+    function openTrailer() {
+      modal.classList.add('show');
+      trailerLoader.classList.remove('hidden');
+      trailerFrame.src = '';
+      beep(180);
+
+      setTimeout(() => {
+        trailerFrame.src = YOUTUBE_TRAILER;
+        trailerLoader.classList.add('hidden');
+      }, 950);
+    }
+
+    function closeTrailer() {
+      modal.classList.remove('show');
+      trailerFrame.src = '';
+      trailerLoader.classList.remove('hidden');
+      beep(120);
+    }
+
+    window.addEventListener('load', () => {
+      typeCode();
+      spawnParticles();
+      revealOnScroll();
+    });
+
+    window.addEventListener('scroll', revealOnScroll);
+
+    document.addEventListener('mousemove', (event) => {
+      dot.style.left = ring.style.left = event.clientX + 'px';
+      dot.style.top = ring.style.top = event.clientY + 'px';
+      const x = event.clientX / window.innerWidth - 0.5;
+      const y = event.clientY / window.innerHeight - 0.5;
+      document.querySelectorAll('.tilt').forEach(card => {
+        card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateY(-8px)`;
+      });
+    });
+
+    document.querySelectorAll('a, button, .card, .video-tile').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.classList.add('big'); beep(720); });
+      el.addEventListener('mouseleave', () => ring.classList.remove('big'));
+    });
+
+    document.querySelector('#soundBtn').addEventListener('click', () => {
+      sfxOn = !sfxOn;
+      document.querySelector('#soundBtn').textContent = sfxOn ? 'SFX: ON' : 'SFX: OFF';
+      beep(300);
+    });
+
+    document.querySelectorAll('.trailer-open').forEach(button => {
+      button.addEventListener('click', openTrailer);
+    });
+
+    document.querySelector('#closeModal').addEventListener('click', closeTrailer);
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closeTrailer();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal.classList.contains('show')) closeTrailer();
+    });
+  </script>
+</body>
+</html>
